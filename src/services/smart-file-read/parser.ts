@@ -409,6 +409,47 @@ const QUERIES: Record<string, string> = {
 (link_reference_definition (link_label) @name) @ref
 `,
 
+  elixir: `
+(call
+  target: (identifier) @keyword
+  (arguments (alias) @name)
+  (#any-of? @keyword "defmodule" "defprotocol" "defimpl")) @cls
+
+(call
+  target: (identifier) @keyword
+  (arguments
+    [
+      (identifier) @name
+      (call target: (identifier) @name)
+      (binary_operator
+        left: (call target: (identifier) @name)
+        operator: "when")
+    ])
+  (#any-of? @keyword "def" "defp" "defmacro" "defmacrop" "defdelegate" "defguard" "defguardp" "defn" "defnp")) @func
+`,
+
+  c: `
+(struct_specifier name: (type_identifier) @name body: (_)) @struct_def
+(declaration type: (union_specifier name: (type_identifier) @name)) @struct_def
+(function_definition declarator: (function_declarator declarator: (identifier) @name)) @func
+(type_definition declarator: (type_identifier) @name) @tdef
+(enum_specifier name: (type_identifier) @name) @enm
+(preproc_include) @imp
+`,
+
+  cpp: `
+(struct_specifier name: (type_identifier) @name body: (_)) @struct_def
+(class_specifier name: (type_identifier) @name) @cls
+(declaration type: (union_specifier name: (type_identifier) @name)) @struct_def
+(function_definition declarator: (function_declarator declarator: (identifier) @name)) @func
+(function_definition declarator: (function_declarator declarator: (field_identifier) @name)) @method
+(function_definition declarator: (function_declarator declarator: (qualified_identifier) @name)) @method
+(type_definition declarator: (type_identifier) @name) @tdef
+(enum_specifier name: (type_identifier) @name) @enm
+(namespace_definition name: (namespace_identifier) @name) @cls
+(preproc_include) @imp
+`,
+
   generic: `
 (function_declaration name: (identifier) @name) @func
 (function_definition name: (identifier) @name) @func
@@ -433,7 +474,9 @@ function getQueryKey(language: string): string {
     case "kotlin": return "kotlin";
     case "swift": return "swift";
     case "php": return "php";
-    case "elixir": return "generic";
+    case "elixir": return "elixir";
+    case "c": return "c";
+    case "cpp": return "cpp";
     case "lua": return "lua";
     case "scala": return "scala";
     case "bash": return "bash";
